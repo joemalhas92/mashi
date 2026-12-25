@@ -8,7 +8,33 @@
     if (card) card.href = card.href.replace('app.webmanifest', 'iphone.webmanifest');
   }
 
-  // Its icon then opens whatever page it was added from, which is usually the one
+  var go = new URLSearchParams(location.search).get('go');
+  // A notification says where to go.
+  if (go && /^(bet|duel|player)\/[0-9a-f-]{36}$/.test(go)) history.replaceState(null, '', home + go);
+  // An iPhone's icon opens whatever page it was added from, which is usually the one
   // explaining how. Start at home, and keep the invite code that came along.
-  if (navigator.standalone && location.pathname !== home) history.replaceState(null, '', home + location.search);
+  else if (navigator.standalone && location.pathname !== home) history.replaceState(null, '', home + location.search);
+
+  // Some iPhones leave the page nudged up after the keyboard closes (WebKit bug 297779).
+  // The page itself never scrolls, so putting it back is always right.
+  addEventListener('focusout', function () {
+    setTimeout(function () {
+      if (!/^(INPUT|TEXTAREA)$/.test(document.activeElement ? document.activeElement.tagName : '')) scrollTo(0, 0);
+    }, 60);
+  });
+
+  // On a bad connection the logo could sit there forever, and an app on the Home
+  // Screen has no reload button. Offer one.
+  function offer() {
+    var splash = document.getElementById('splash');
+    if (!splash || splash.querySelector('button')) return;
+    var again = document.createElement('button');
+    again.textContent = 'Try again';
+    again.onclick = function () {
+      location.reload();
+    };
+    splash.appendChild(again);
+  }
+  setTimeout(offer, 12000);
+  addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') offer(); }, true);
 })();
