@@ -15,6 +15,23 @@
   // explaining how. Start at home, and keep the invite code that came along.
   else if (navigator.standalone && location.pathname !== home) history.replaceState(null, '', home + location.search);
 
+  // The whole opening the first time each day. A quick one after that, or when a
+  // notification is taking them somewhere. The rest of it is in scripts/intro.mjs.
+  var today = new Date().toDateString();
+  try {
+    if (!go && localStorage.getItem('mashi.hello') !== today) {
+      document.documentElement.classList.add('hello');
+      localStorage.setItem('mashi.hello', today);
+    }
+  } catch (e) {
+    // No storage, so no way to know. Keep it quick.
+  }
+  // Still loading after all that? Keep the bars moving.
+  setTimeout(function () {
+    var splash = document.getElementById('splash');
+    if (splash && !splash.classList.contains('up')) splash.classList.add('wait');
+  }, 3400);
+
   // Some iPhones leave the page nudged up after the keyboard closes (WebKit bug 297779).
   // The page itself never scrolls, so putting it back is always right.
   addEventListener('focusout', function () {
