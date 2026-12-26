@@ -31,7 +31,7 @@
   setTimeout(function () {
     var splash = document.getElementById('splash');
     if (splash && !splash.classList.contains('up')) splash.classList.add('wait');
-  }, 3400);
+  }, 5000);
 
   // Some iPhones leave the page nudged up after the keyboard closes (WebKit bug 297779).
   // The page itself never scrolls, so putting it back is always right.
