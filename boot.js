@@ -15,16 +15,17 @@
   // explaining how. Start at home, and keep the invite code that came along.
   else if (navigator.standalone && location.pathname !== home) history.replaceState(null, '', home + location.search);
 
-  // The whole opening the first time each day. A quick one after that, or when a
-  // notification is taking them somewhere. The rest of it is in scripts/intro.mjs.
+  // The whole opening the first time each day, a shorter one after that, and a flip
+  // when a notification is taking them somewhere. The rest is in scripts/intro.mjs.
   var today = new Date().toDateString();
   try {
-    if (!go && localStorage.getItem('mashi.hello') !== today) {
+    if (go) document.documentElement.classList.add('dash');
+    else if (localStorage.getItem('mashi.hello') !== today) {
       document.documentElement.classList.add('hello');
       localStorage.setItem('mashi.hello', today);
     }
   } catch (e) {
-    // No storage, so no way to know. Keep it quick.
+    // No storage, so no way to know. Keep it short.
   }
   // Still loading after all that? Keep the bars moving.
   setTimeout(function () {
