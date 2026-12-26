@@ -44,12 +44,14 @@ self.addEventListener('fetch', (e) => {
   else if (/[.-][0-9a-f]{32}\./.test(url.pathname)) e.respondWith(file(e.request));
 });
 
-/** The newest version if it answers in time. The last one if it doesn't. */
+/** The newest version if it answers in time. The last one if it doesn't, or if what answers isn't māshī. */
 async function page(request) {
   const shelf = await caches.open(SHELF);
   const fresh = fetch(request);
   try {
     const got = await Promise.race([fresh, new Promise((_, no) => setTimeout(no, 4000))]);
+    // Links straight to a bet come back as a 404 that is still the app. Anything else is GitHub having a moment.
+    if (!(await got.clone().text()).includes('id="root"')) return (await shelf.match(HOME.href)) ?? got;
     if (got.ok) await stock(shelf, got.clone());
     return got;
   } catch {
