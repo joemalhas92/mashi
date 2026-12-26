@@ -47,7 +47,8 @@ self.addEventListener('fetch', (e) => {
 /** The newest version if it answers in time. The last one if it doesn't, or if what answers isn't māshī. */
 async function page(request) {
   const shelf = await caches.open(SHELF);
-  const fresh = fetch(request);
+  // Always ask GitHub. Otherwise a phone can keep showing its own copy for ten minutes after an update.
+  const fresh = fetch(request.url, { cache: 'no-cache' });
   try {
     const got = await Promise.race([fresh, new Promise((_, no) => setTimeout(no, 4000))]);
     // Links straight to a bet come back as a 404 that is still the app. Anything else is GitHub having a moment.
