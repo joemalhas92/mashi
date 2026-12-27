@@ -41,18 +41,28 @@
     }, 60);
   });
 
-  // On a bad connection the logo could sit there forever, and an app on the Home
-  // Screen has no reload button. Offer one.
-  function offer() {
+  // On a slow connection the download can take a while, and starting over throws
+  // away what's already here. So say it's still coming. Only offer to start over
+  // once it has really failed. An app on the Home Screen has no reload button.
+  function under(what, text) {
     var splash = document.getElementById('splash');
     if (!splash || splash.querySelector('button')) return;
-    var again = document.createElement('button');
-    again.textContent = 'Try again';
-    again.onclick = function () {
-      location.reload();
-    };
-    splash.appendChild(again);
+    var old = splash.querySelector('em');
+    if (old) old.remove();
+    var it = document.createElement(what);
+    it.textContent = text;
+    splash.appendChild(it);
+    return it;
   }
-  setTimeout(offer, 12000);
+  function offer() {
+    var again = under('button', 'Try again');
+    if (again) again.onclick = function () { location.reload(); };
+  }
+  setTimeout(function () { under('em', 'Still downloading, so keep this open.'); }, 12000);
+  // It never arrived.
   addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') offer(); }, true);
+  // It arrived and didn't start.
+  document.addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT' && /entry-/.test(e.target.src)) setTimeout(offer, 8000); }, true);
+  // It's been so long that it isn't coming.
+  setTimeout(offer, 120000);
 })();
