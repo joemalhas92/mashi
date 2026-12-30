@@ -12,13 +12,16 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener('push', (e) => {
   let n = {};
+  let waiting = 0;
   try {
-    n = e.data.json().notification;
+    ({ notification: n, app_badge: waiting = 0 } = e.data.json());
   } catch {
     // Show something anyway. A phone stops delivering to apps that stay quiet.
   }
   const options = { body: n.body ?? 'Something is waiting for you.', tag: n.tag, renotify: !!n.tag, icon: new URL('icon-192.png', HOME).href, data: { to: n.navigate ?? HOME.href } };
-  e.waitUntil(self.registration.showNotification(n.title ?? 'māshī', options));
+  // Not every phone puts a number on the icon.
+  const badge = waiting ? self.navigator.setAppBadge?.(waiting)?.catch(() => {}) : undefined;
+  e.waitUntil(Promise.all([self.registration.showNotification(n.title ?? 'māshī', options), badge]));
 });
 
 self.addEventListener('notificationclick', (e) => {
