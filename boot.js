@@ -12,7 +12,7 @@
   // A notification says where to go. So does a bet someone sent, which brings the invite code along.
   var code = new URLSearchParams(location.search).get('join');
   var join = code && /^[A-Za-z0-9]{4,12}$/.test(code) ? '?join=' + code : '';
-  if (go && /^((bet|duel|player)\/[0-9a-f-]{36}|standings|store|new\?week=1)$/.test(go)) history.replaceState(null, '', home + go + join);
+  if (go && /^((bet|duel|player)\/[0-9a-f-]{36}|standings|store|new\?week=1|year\/\d{4}\?crown=1)$/.test(go)) history.replaceState(null, '', home + go + join);
   // An iPhone's icon opens whatever page it was added from, which is usually the one
   // explaining how. Start at home, and keep the invite code that came along.
   else if (navigator.standalone && location.pathname !== home) history.replaceState(null, '', home + location.search);
